@@ -108,7 +108,7 @@ proc toque(atual:string,salvar:bool)=
     discard playMusic(musica,0) # 0 = toca uma vez, -1 = em loop
     if salvar:
       json_info["historico"].add(%atual)
-      writeFile(getCurrentDir()/"mp3.json",json_info.pretty())
+      writeFile(getCurrentDir()/"data/mp3.json",json_info.pretty())
 
     discard add_event(logs,fmt"tocando {lastPathPart(atual)}")
     while (playingMusic() != 0):
@@ -158,7 +158,7 @@ proc passar()=
     discard add_event(logs,fmt"passar, música atual: {lastPathPart(cancao)}")
     toque(cancao,false)
 
-proc voltar()=
+proc voltar()= #no primeiro voltar, se já não tiver tocando algo vai ir pra penúltima música e não pra última
   id = json_info["historico"].len() - 1
   echo passadas
 
@@ -213,6 +213,11 @@ proc musica_comandos(musica:string) =
         passar()
     elif cmd == "voltar":
         voltar()
+    elif texto == "aleatorio":
+        json_info["aleatorio"] = %(not getBool(json_info["aleatorio"]))
+        writeFile(getCurrentDir()/"mp3.json",json_info.pretty())
+    elif texto == "listar":
+      listar()
   sleep(50)
 
 
